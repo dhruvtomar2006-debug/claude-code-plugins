@@ -68,16 +68,7 @@ if ! command -v pandoc &>/dev/null; then
 fi
 
 # Build pandoc command
-CMD=(pandoc)
-
-# Parse record-separated input files
-IFS=$'\036' read -ra FILES <<< "$INPUT_FILES"
-for f in "${FILES[@]}"; do
-  [[ -n "$f" ]] && CMD+=("$f")
-done
-
-CMD+=(-o "$OUTPUT_FILE")
-CMD+=(--toc)
+CMD=(pandoc -o "$OUTPUT_FILE" --toc)
 
 # Optional flags
 [[ -n "$TEMPLATE" ]]       && CMD+=(--template="$TEMPLATE")
@@ -103,6 +94,13 @@ fi
 
 # Unnumbered title
 [[ "$UNNUMBERED_TITLE" == "true" ]] && CMD+=(-V unnumbered-title=true)
+
+# End options before input files so leading dashes in folder names are not parsed as flags
+CMD+=(--)
+IFS=$'\036' read -ra FILES <<< "$INPUT_FILES"
+for f in "${FILES[@]}"; do
+  [[ -n "$f" ]] && CMD+=("$f")
+done
 
 echo "Running: ${CMD[*]}"
 "${CMD[@]}"
